@@ -4,7 +4,6 @@ import csv
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (
     QApplication, QHBoxLayout, QLabel, QPushButton,
-<<<<<<< HEAD
     QVBoxLayout, QWidget, QSpinBox, QGridLayout, QListWidgetItem, QListWidget,QTextEdit,QTabWidget, QLineEdit, QMainWindow,QProgressBar, QComboBox
 )
 import os
@@ -562,32 +561,16 @@ QToolTip {
 """
 class SecondTab(QWidget):
     theme_change = pyqtSignal(str)
-=======
-    QVBoxLayout, QWidget, QSpinBox, QGridLayout, QListWidgetItem, QListWidget,QTextEdit,QTabWidget, QLineEdit, QMainWindow,QProgressBar
-)
-import os
-from PyQt6.QtWidgets import QMessageBox, QFileDialog, QInputDialog
-
-
-# 1. Отдельный класс для второй вкладки
-class SecondTab(QWidget):
-
->>>>>>> 1f21c9375f26583fc1a4efa9800f8936d02a4da6
     def __init__(self):
         super().__init__()
         layout = QVBoxLayout()
         layout.addWidget(QLabel("Это интерфейс второй вкладки"))
-<<<<<<< HEAD
 
         self.combo = QComboBox()
         self.combo.addItems(['Светлая', 'Темная'])
         self.combo.currentTextChanged.connect(self.theme_change.emit)
 
         layout.addWidget(self.combo)
-=======
-        layout.addWidget(QLineEdit())
-        layout.addWidget(QPushButton("Сохранить"))
->>>>>>> 1f21c9375f26583fc1a4efa9800f8936d02a4da6
         layout.addStretch()
         self.setLayout(layout)
 
@@ -713,11 +696,7 @@ class CounterWindow(QMainWindow):
 
         for row in rows:
             if row[0] == date and row[1] == item.text():
-<<<<<<< HEAD
                 row[2] = status
-=======
-                row[2] == status
->>>>>>> 1f21c9375f26583fc1a4efa9800f8936d02a4da6
                 break
         with open("output.csv", "w", encoding="utf-8-sig", newline="") as f:
             csv.writer(f).writerows(rows)
@@ -759,7 +738,6 @@ class CounterWindow(QMainWindow):
         self.text = self.editPlace.toPlainText().strip()
         if not self.text:
             QMessageBox.warning(self, "Внимание", "Вы не выбрали обьект редактирования")
-<<<<<<< HEAD
         else:
             date = f"{self.day}.{self.month}.{self.year}"
 
@@ -776,24 +754,6 @@ class CounterWindow(QMainWindow):
             else:
                 with open("output.csv", "a", encoding="utf-8-sig", newline="") as f:
                     csv.writer(f).writerow([date, self.text, '0'])
-=======
-
-        date = f"{self.day}.{self.month}.{self.year}"
-
-        if self.editing_text is not None:
-            with open("output.csv", "r", encoding="utf-8-sig", newline="") as f:
-                rows = list(csv.reader(f))
-            for row in rows:
-                if len(row) >= 2 and row[0] == date and row[1] == self.editing_text:            #посмотреть
-                    row[1] = self.text
-                    break
-            with open("output.csv", "w", encoding="utf-8-sig", newline="") as f:
-                csv.writer(f).writerows(rows)
-            self.editing_text = None
-        else:
-            with open("output.csv", "a", encoding="utf-8-sig", newline="") as f:
-                csv.writer(f).writerow([date, self.text, '0'])
->>>>>>> 1f21c9375f26583fc1a4efa9800f8936d02a4da6
 
         self.editPlace.clear()
         self.loadTasks()
@@ -816,15 +776,12 @@ class CounterWindow(QMainWindow):
                     item = QListWidgetItem(text)
                     item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
                     item.setCheckState(Qt.CheckState.Unchecked)
-<<<<<<< HEAD
                     
                     if status == '1':
                         item.setCheckState(Qt.CheckState.Checked)
                     else:
                         pass
 
-=======
->>>>>>> 1f21c9375f26583fc1a4efa9800f8936d02a4da6
                     self.listTasks.addItem(item)
                     self.editProgress()
         self.listTasks.blockSignals(False)
@@ -869,12 +826,9 @@ class CounterWindow(QMainWindow):
         self.tabs.addTab(self.tab1, "Календарь")
         self.tabs.addTab(self.tab2, "Настройки")
         self.setCentralWidget(self.tabs)
-<<<<<<< HEAD
 
         self.tab2.theme_change.connect(self.changeColor)
         self.changeColor('Светлая')
-=======
->>>>>>> 1f21c9375f26583fc1a4efa9800f8936d02a4da6
 
 
 if __name__ == '__main__':
