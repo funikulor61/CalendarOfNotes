@@ -4,11 +4,28 @@ import csv
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
     QApplication, QHBoxLayout, QLabel, QPushButton,
-    QVBoxLayout, QWidget, QSpinBox, QGridLayout, QListWidget, QTextEdit
+    QVBoxLayout, QWidget, QSpinBox, QGridLayout, QListWidgetItem, QListWidget,QTextEdit,QTabWidget, QLineEdit, QMainWindow,QProgressBar
 )
 import os
+from PyQt6.QtWidgets import QMessageBox, QFileDialog, QInputDialog
 
-class CounterWindow(QWidget):
+
+# 1. Отдельный класс для второй вкладки
+class SecondTab(QWidget):
+
+    def __init__(self):
+        super().__init__()
+        layout = QVBoxLayout()
+        layout.addWidget(QLabel("Это интерфейс второй вкладки"))
+        layout.addWidget(QLineEdit())
+        layout.addWidget(QPushButton("Сохранить"))
+        layout.addStretch()
+        self.setLayout(layout)
+
+
+
+
+class CounterWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.day = 1
@@ -43,11 +60,11 @@ class CounterWindow(QWidget):
     def makeCSV(self):
         if not os.path.exists("output.csv"):
             with open("output.csv", "w", encoding="utf-8-sig", newline="") as f:
-                csv.writer(f).writerow(["дата", "текст"])
+                csv.writer(f).writerow(["дата", "текст", "статус"])
 
     def calenda(self):
     # ===================================================
-    # цикл для освобождения оперативки , после переключени
+    # цикл для освобождения оперативки , после переключениz
         while self.second_root.count():
             item = self.second_root.takeAt(0)
             if item.widget():
@@ -76,11 +93,18 @@ class CounterWindow(QWidget):
         for btn in self.day_buttons:
             btn.setChecked(int(btn.text()) == day)
         self.loadTasks()
+        self.editProgress()
 
     def componentsINIT(self):
-        self.listTasks = QListWidget()
+        self.listTasks = QListWidget()  
+        self.listTasks.itemChanged.connect(self.saveEditProgress)      
 
         self.editPlace = QTextEdit()
+
+        self.progress = QProgressBar()
+        self.progress.setRange(0,100)
+        self.progress.setValue(0)
+        self.progress.setFormat("%p%")
 
         self.saveBtn = QPushButton('Сохранить')
         self.saveBtn.clicked.connect(self.saving)
@@ -91,31 +115,85 @@ class CounterWindow(QWidget):
         self.delBtn = QPushButton('Удалить задачу')
         self.delBtn.clicked.connect(self.deleting)
 
-    def deleting(self):
-        current_item = self.listTasks.currentItem().text()
+
+    def editProgress(self):
+        total = self.listTasks.count()
+        if total == 0:
+            self.progress.setValue(0)
+            return
+
+        checked_count = 0
+        for i in range(total):
+            item = self.listTasks.item(i)
+            if item.checkState() == Qt.CheckState.Checked:
+                checked_count += 1
+
+        percent = int((checked_count / total) * 100)
+        self.progress.setValue(percent)
+
+    def saveEditProgress(self,item):
         date = f"{self.day}.{self.month}.{self.year}"
+        if item.checkState() == Qt.CheckState.Checked:
+            status = '1'
+        else:
+            status = '0'
+
+
         with open("output.csv", "r", encoding="utf-8-sig", newline="") as f:
             rows = list(csv.reader(f))
+
         for row in rows:
-            if row == [date, current_item]:
-                rows.remove(row)
+            if row[0] == date and row[1] == item.text():
+                row[2] == status
                 break
         with open("output.csv", "w", encoding="utf-8-sig", newline="") as f:
             csv.writer(f).writerows(rows)
-        self.editing_text = None
-        self.loadTasks()
-    
+
+        self.editProgress()
+
+    def deleting(self):
+        current_item = self.listTasks.currentItem()
+        if current_item == None:
+            QMessageBox.warning(self, "Внимание", "Вы не выбрали обьект удаления")
+        else:
+            self.answer = QMessageBox.question(
+                self, "Удалить?","Действие необратимо.",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No
+            )
+            if self.answer == QMessageBox.StandardButton.Yes:
+
+                current_item = self.listTasks.currentItem().text()
+                date = f"{self.day}.{self.month}.{self.year}"
+                with open("output.csv", "r", encoding="utf-8-sig", newline="") as f:
+                    rows = list(csv.reader(f))
+                for row in rows:
+                    if len(row) >= 2 and row[0] == date and row[1] == current_item:
+                        rows.remove(row)
+                        break
+                with open("output.csv", "w", encoding="utf-8-sig", newline="") as f:
+                    csv.writer(f).writerows(rows)
+                self.editing_text = None
+                self.loadTasks()
+
+            else:
+
+                self.editing_text = None
+                self.loadTasks()
+
+
     def saving(self):
         self.text = self.editPlace.toPlainText().strip()
         if not self.text:
-            return
+            QMessageBox.warning(self, "Внимание", "Вы не выбрали обьект редактирования")
+
         date = f"{self.day}.{self.month}.{self.year}"
 
         if self.editing_text is not None:
             with open("output.csv", "r", encoding="utf-8-sig", newline="") as f:
                 rows = list(csv.reader(f))
             for row in rows:
-                if row == [date, self.editing_text]:
+                if len(row) >= 2 and row[0] == date and row[1] == self.editing_text:            #посмотреть
                     row[1] = self.text
                     break
             with open("output.csv", "w", encoding="utf-8-sig", newline="") as f:
@@ -123,7 +201,7 @@ class CounterWindow(QWidget):
             self.editing_text = None
         else:
             with open("output.csv", "a", encoding="utf-8-sig", newline="") as f:
-                csv.writer(f).writerow([date, self.text])
+                csv.writer(f).writerow([date, self.text, '0'])
 
         self.editPlace.clear()
         self.loadTasks()
@@ -131,17 +209,25 @@ class CounterWindow(QWidget):
     def editing(self):
         current_item = self.listTasks.currentItem()
         if not current_item:
-            return
-        self.editing_text = current_item.text()
-        self.editPlace.setText(self.editing_text)
+            QMessageBox.warning(self, "Внимание", "Вы не выбрали обьект редактирования")
+        else:
+            self.editing_text = current_item.text()
+            self.editPlace.setText(self.editing_text)
 
     def loadTasks(self):
         self.listTasks.clear()
+        self.listTasks.blockSignals(True)
         target_date = f"{self.day}.{self.month}.{self.year}"
         with open("output.csv", "r", encoding="utf-8-sig", newline="") as f:
-            for date, text in csv.reader(f):
+            for date, text, status in csv.reader(f):
                 if date == target_date:
-                    self.listTasks.addItem(text)
+                    item = QListWidgetItem(text)
+                    item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+                    item.setCheckState(Qt.CheckState.Unchecked)
+                    self.listTasks.addItem(item)
+                    self.editProgress()
+        self.listTasks.blockSignals(False)
+        self.editProgress()
 
     def checkerSpinValue(self, value):
         if self.sender() == self.sp_month:
@@ -163,12 +249,21 @@ class CounterWindow(QWidget):
         self.third_root.addLayout(self.first_root)
         self.third_root.addLayout(self.second_root)
         self.third_root.addWidget(self.listTasks)
+        self.third_root.addWidget(self.progress)
         self.third_root.addWidget(self.editPlace)
         self.third_root.addWidget(self.saveBtn)
         self.third_root.addWidget(self.editBtn)
         self.third_root.addWidget(self.delBtn)
 
-        self.setLayout(self.third_root)
+
+
+        self.tab1 = QWidget()
+        self.tab1.setLayout(self.third_root)
+        self.tab2 = SecondTab()
+        self.tabs = QTabWidget()
+        self.tabs.addTab(self.tab1, "Календарь")
+        self.tabs.addTab(self.tab2, "Настройки")
+        self.setCentralWidget(self.tabs)
 
 
 if __name__ == '__main__':
