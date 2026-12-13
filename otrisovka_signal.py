@@ -12,553 +12,125 @@ from PyQt6.QtGui import QPalette, QColor
 
 # ============================== ТЕМЫ ==============================
 
-DARK_QSS = """
-QWidget {
-    background-color: #1e1f27;
-    color: #e8eaf0;
-    font-size: 13px;
+DARK_THEME = {
+    "bg": "#1e1f27",
+    "pane_bg": "#1e1f27",
+    "surface": "#262833",
+    "surface_alt": "#2e313d",
+    "surface_hover": "#2e3140",
+    "tab_bg": "#262833",
+    "tab_selected": "#2f3240",
+    "tab_hover": "#2b2d38",
+    "tab_selected_border": "#333642",
+    "btn_hover": "#3a3e4e",
+    "btn_hover_border": "#555a70",
+    "btn_pressed": "#262932",
+    "btn_disabled_bg": "#26272f",
+    "btn_disabled_fg": "#6b7080",
+    "item_selected": "#3a415a",
+    "text": "#e8eaf0",
+    "text_muted": "#9aa1b5",
+    "border": "#3d4050",
+    "border_soft": "#333642",
+    "accent": "#7aa2f7",
+    "accent_hover": "#89b4fa",
+    "accent_pressed": "#6a90e0",
+    "accent_fg": "#17181f",
+    "progress_end": "#9ece6a",
+    "indicator_border": "#555a70",
+    "arrow": "#aeb4c6",
+    "scroll": "#3d4050",
+    "scroll_hover": "#555a70",
 }
 
-QLabel {
-    background: transparent;
+LIGHT_THEME = {
+    "bg": "#f2f4fa",
+    "pane_bg": "#f7f8fd",
+    "surface": "#ffffff",
+    "surface_alt": "#ffffff",
+    "surface_hover": "#f0f4ff",
+    "tab_bg": "#e7eaf4",
+    "tab_selected": "#ffffff",
+    "tab_hover": "#eef0f9",
+    "tab_selected_border": "#c3cbf5",
+    "btn_hover": "#f2f6ff",
+    "btn_hover_border": "#4f7cff",
+    "btn_pressed": "#e4ebff",
+    "btn_disabled_bg": "#eceef5",
+    "btn_disabled_fg": "#9aa1b5",
+    "item_selected": "#e0e9ff",
+    "text": "#23283a",
+    "text_muted": "#6a7186",
+    "border": "#d4d9e8",
+    "border_soft": "#dde1ee",
+    "accent": "#4f7cff",
+    "accent_hover": "#3d6ae6",
+    "accent_pressed": "#3159c9",
+    "accent_fg": "#ffffff",
+    "progress_end": "#37d67a",
+    "indicator_border": "#b9c1d6",
+    "arrow": "#7c86a2",
+    "scroll": "#c9cfdf",
+    "scroll_hover": "#aab3c9",
 }
+BASE_QSS = """
+QWidget {{ background-color: {bg}; color: {text}; font-size: 13px; }}
+QLabel {{ background: transparent; }}
 
-/* ---------- Вкладки ---------- */
-QTabWidget::pane {
-    border: 1px solid #333642;
-    border-radius: 10px;
-    background: #1e1f27;
-    top: -1px;
-}
+QTabWidget::pane {{ border: 1px solid {border_soft}; border-radius: 10px; background: {pane_bg}; top: -1px; }}
+QTabBar::tab {{ background: {tab_bg}; color: {text_muted}; padding: 8px 24px; margin-right: 4px; border: 1px solid {border_soft}; border-bottom: none; border-top-left-radius: 8px; border-top-right-radius: 8px; }}
+QTabBar::tab:selected {{ background: {tab_selected}; color: {accent}; font-weight: 600; border-color: {tab_selected_border}; }}
+QTabBar::tab:hover:!selected {{ background: {tab_hover}; }}
 
-QTabBar::tab {
-    background: #262833;
-    color: #9aa1b5;
-    padding: 8px 24px;
-    margin-right: 4px;
-    border: 1px solid #333642;
-    border-bottom: none;
-    border-top-left-radius: 8px;
-    border-top-right-radius: 8px;
-}
+QPushButton {{ background-color: {surface_alt}; color: {text}; border: 1px solid {border}; border-radius: 8px; padding: 7px 14px; }}
+QPushButton:hover {{ background-color: {btn_hover}; border-color: {btn_hover_border}; color: {accent_hover}; }}
+QPushButton:pressed {{ background-color: {btn_pressed}; }}
+QPushButton:checked {{ background-color: {accent}; color: {accent_fg}; border-color: {accent}; font-weight: 600; }}
+QPushButton:disabled {{ background-color: {btn_disabled_bg}; color: {btn_disabled_fg}; border-color: {border_soft}; }}
 
-QTabBar::tab:selected {
-    background: #2f3240;
-    color: #7aa2f7;
-    font-weight: 600;
-}
+QPushButton#primaryBtn {{ background-color: {accent}; color: {accent_fg}; border: none; font-weight: 600; }}
+QPushButton#primaryBtn:hover {{ background-color: {accent_hover}; }}
+QPushButton#primaryBtn:pressed {{ background-color: {accent_pressed}; }}
 
-QTabBar::tab:hover:!selected {
-    background: #2b2d38;
-}
+QTextEdit, QLineEdit, QSpinBox, QComboBox {{ background-color: {surface}; color: {text}; border: 1px solid {border}; border-radius: 8px; padding: 5px 8px; selection-background-color: {accent}; selection-color: {accent_fg}; }}
+QTextEdit:focus, QLineEdit:focus, QSpinBox:focus, QComboBox:focus {{ border: 1px solid {accent}; }}
+QComboBox QAbstractItemView {{ background-color: {surface}; color: {text}; border: 1px solid {border}; border-radius: 8px; selection-background-color: {accent}; selection-color: {accent_fg}; outline: none; }}
 
-/* ---------- Кнопки ---------- */
-QPushButton {
-    background-color: #2e313d;
-    color: #e8eaf0;
-    border: 1px solid #3d4050;
-    border-radius: 8px;
-    padding: 7px 14px;
-}
+QSpinBox::up-button, QSpinBox::down-button {{ width: 20px; background: transparent; border: none; }}
+QSpinBox::up-button {{ subcontrol-origin: border; subcontrol-position: top right; }}
+QSpinBox::down-button {{ subcontrol-origin: border; subcontrol-position: bottom right; }}
+QSpinBox::up-button:hover, QSpinBox::down-button:hover {{ background: {surface_hover}; }}
+QSpinBox::up-arrow, QSpinBox::down-arrow {{ width: 9px; height: 7px; background-color: {arrow}; border-radius: 2px; }}
+QComboBox::drop-down {{ border: none; width: 24px; background: transparent; }}
+QComboBox::down-arrow {{ width: 10px; height: 8px; background-color: {arrow}; border-radius: 2px; }}
+QComboBox::down-arrow:hover {{ background-color: {accent}; }}
 
-QPushButton:hover {
-    background-color: #3a3e4e;
-    border-color: #555a70;
-}
+QListWidget {{ background-color: {surface}; border: 1px solid {border}; border-radius: 10px; padding: 4px; outline: none; }}
+QListWidget::item {{ padding: 6px 10px; border-radius: 6px; }}
+QListWidget::item:hover {{ background-color: {surface_hover}; }}
+QListWidget::item:selected {{ background-color: {item_selected}; color: {text}; }}
 
-QPushButton:pressed {
-    background-color: #262932;
-}
+QListWidget::indicator {{ width: 17px; height: 17px; border: 2px solid {indicator_border}; border-radius: 5px; background: {surface}; margin-right: 8px; }}
+QListWidget::indicator:hover {{ border-color: {accent}; }}
+QListWidget::indicator:checked {{ background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {accent_hover}, stop:1 {accent_pressed}); border-color: {accent}; }}
 
-QPushButton:checked {
-    background-color: #7aa2f7;
-    color: #17181f;
-    border-color: #7aa2f7;
-    font-weight: 600;
-}
+QProgressBar {{ background-color: {tab_bg}; border: 1px solid {border}; border-radius: 9px; min-height: 18px; text-align: center; color: {text}; }}
+QProgressBar::chunk {{ background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {accent}, stop:1 {progress_end}); border-radius: 8px; margin: 1px; }}
 
-QPushButton:disabled {
-    background-color: #26272f;
-    color: #6b7080;
-    border-color: #333642;
-}
+QScrollBar:vertical {{ background: transparent; width: 10px; margin: 2px; }}
+QScrollBar::handle:vertical {{ background: {scroll}; border-radius: 4px; min-height: 30px; }}
+QScrollBar::handle:vertical:hover {{ background: {scroll_hover}; }}
+QScrollBar:horizontal {{ background: transparent; height: 10px; margin: 2px; }}
+QScrollBar::handle:horizontal {{ background: {scroll}; border-radius: 4px; min-width: 30px; }}
+QScrollBar::handle:horizontal:hover {{ background: {scroll_hover}; }}
+QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::sub-page {{ background: none; height: 0px; width: 0px; }}
 
-/* Акцентная кнопка (Сохранить) */
-QPushButton#primaryBtn {
-    background-color: #7aa2f7;
-    color: #17181f;
-    border: none;
-    font-weight: 600;
-}
-
-QPushButton#primaryBtn:hover {
-    background-color: #89b4fa;
-}
-
-QPushButton#primaryBtn:pressed {
-    background-color: #6a90e0;
-}
-
-/* ---------- Поля ввода ---------- */
-QTextEdit, QLineEdit, QSpinBox, QComboBox {
-    background-color: #262833;
-    color: #e8eaf0;
-    border: 1px solid #3d4050;
-    border-radius: 8px;
-    padding: 5px 8px;
-    selection-background-color: #7aa2f7;
-    selection-color: #17181f;
-}
-
-QTextEdit:focus, QLineEdit:focus, QSpinBox:focus, QComboBox:focus {
-    border: 1px solid #7aa2f7;
-}
-
-QComboBox QAbstractItemView {
-    background-color: #262833;
-    color: #e8eaf0;
-    border: 1px solid #3d4050;
-    border-radius: 8px;
-    selection-background-color: #7aa2f7;
-    selection-color: #17181f;
-    outline: none;
-}
-
-/* Стрелки спиннеров и комбобокса (чистый QSS, без palette) */
-QSpinBox::up-button {
-    subcontrol-origin: border;
-    subcontrol-position: top right;
-    width: 20px;
-    background: transparent;
-    border: none;
-}
-
-QSpinBox::down-button {
-    subcontrol-origin: border;
-    subcontrol-position: bottom right;
-    width: 20px;
-    background: transparent;
-    border: none;
-}
-
-QSpinBox::up-button:hover, QSpinBox::down-button:hover {
-    background: #2e3140;
-}
-
-QSpinBox::up-arrow {
-    width: 9px;
-    height: 7px;
-    background-color: #aeb4c6;
-    border-radius: 2px;
-}
-
-QSpinBox::down-arrow {
-    width: 9px;
-    height: 7px;
-    background-color: #aeb4c6;
-    border-radius: 2px;
-}
-
-QComboBox::drop-down {
-    border: none;
-    width: 24px;
-    background: transparent;
-}
-
-QComboBox::down-arrow {
-    width: 10px;
-    height: 8px;
-    background-color: #aeb4c6;
-    border-radius: 2px;
-}
-
-QComboBox::down-arrow:hover {
-    background-color: #7aa2f7;
-}
-
-/* ---------- Список задач ---------- */
-QListWidget {
-    background-color: #262833;
-    border: 1px solid #3d4050;
-    border-radius: 10px;
-    padding: 4px;
-    outline: none;
-}
-
-QListWidget::item {
-    padding: 6px 10px;
-    border-radius: 6px;
-}
-
-QListWidget::item:hover {
-    background-color: #2e3140;
-}
-
-QListWidget::item:selected {
-    background-color: #3a415a;
-    color: #e8eaf0;
-}
-
-/* Галочки задач (вместо palette) */
-QListWidget::indicator {
-    width: 17px;
-    height: 17px;
-    border: 2px solid #555a70;
-    border-radius: 5px;
-    background: #262833;
-    margin-right: 8px;
-}
-
-QListWidget::indicator:hover {
-    border-color: #7aa2f7;
-}
-
-QListWidget::indicator:checked {
-    background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                                      stop:0 #89b4fa, stop:1 #6a90e0);
-    border-color: #7aa2f7;
-}
-
-/* ---------- Прогресс-бар ---------- */
-QProgressBar {
-    background-color: #262833;
-    border: 1px solid #3d4050;
-    border-radius: 9px;
-    min-height: 18px;
-    text-align: center;
-    color: #e8eaf0;
-}
-
-QProgressBar::chunk {
-    background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-                                      stop:0 #7aa2f7, stop:1 #9ece6a);
-    border-radius: 8px;
-    margin: 1px;
-}
-
-/* ---------- Скроллбары ---------- */
-QScrollBar:vertical {
-    background: transparent;
-    width: 10px;
-    margin: 2px;
-}
-
-QScrollBar::handle:vertical {
-    background: #3d4050;
-    border-radius: 4px;
-    min-height: 30px;
-}
-
-QScrollBar::handle:vertical:hover {
-    background: #555a70;
-}
-
-QScrollBar:horizontal {
-    background: transparent;
-    height: 10px;
-    margin: 2px;
-}
-
-QScrollBar::handle:horizontal {
-    background: #3d4050;
-    border-radius: 4px;
-    min-width: 30px;
-}
-
-QScrollBar::handle:horizontal:hover {
-    background: #555a70;
-}
-
-QScrollBar::add-line, QScrollBar::sub-line,
-QScrollBar::add-page, QScrollBar::sub-page {
-    background: none;
-    height: 0px;
-    width: 0px;
-}
-
-QToolTip {
-    background-color: #2e313d;
-    color: #e8eaf0;
-    border: 1px solid #3d4050;
-    padding: 4px 6px;
-    border-radius: 6px;
-}
+QToolTip {{ background-color: {surface_alt}; color: {text}; border: 1px solid {border}; padding: 4px 6px; border-radius: 6px; }}
 """
+DARK_QSS = BASE_QSS.format(**DARK_THEME)
+LIGHT_QSS = BASE_QSS.format(**LIGHT_THEME)
 
-LIGHT_QSS = """
-QWidget {
-    background-color: #f2f4fa;
-    color: #23283a;
-    font-size: 13px;
-}
 
-QLabel {
-    background: transparent;
-}
-
-/* ---------- Вкладки ---------- */
-QTabWidget::pane {
-    border: 1px solid #dde1ee;
-    border-radius: 10px;
-    background: #f7f8fd;
-    top: -1px;
-}
-
-QTabBar::tab {
-    background: #e7eaf4;
-    color: #6a7186;
-    padding: 8px 24px;
-    margin-right: 4px;
-    border: 1px solid #dde1ee;
-    border-bottom: none;
-    border-top-left-radius: 8px;
-    border-top-right-radius: 8px;
-}
-
-QTabBar::tab:selected {
-    background: #ffffff;
-    color: #4f7cff;
-    font-weight: 600;
-    border-color: #c3cbf5;
-}
-
-QTabBar::tab:hover:!selected {
-    background: #eef0f9;
-}
-
-/* ---------- Кнопки ---------- */
-QPushButton {
-    background-color: #ffffff;
-    color: #23283a;
-    border: 1px solid #d4d9e8;
-    border-radius: 8px;
-    padding: 7px 14px;
-}
-
-QPushButton:hover {
-    background-color: #f2f6ff;
-    border-color: #4f7cff;
-    color: #3d6ae6;
-}
-
-QPushButton:pressed {
-    background-color: #e4ebff;
-}
-
-QPushButton:checked {
-    background-color: #4f7cff;
-    color: #ffffff;
-    border-color: #4f7cff;
-    font-weight: 600;
-}
-
-QPushButton:disabled {
-    background-color: #eceef5;
-    color: #9aa1b5;
-    border-color: #dde1ee;
-}
-
-/* Акцентная кнопка (Сохранить) */
-QPushButton#primaryBtn {
-    background-color: #4f7cff;
-    color: #ffffff;
-    border: none;
-    font-weight: 600;
-}
-
-QPushButton#primaryBtn:hover {
-    background-color: #3d6ae6;
-}
-
-QPushButton#primaryBtn:pressed {
-    background-color: #3159c9;
-}
-
-/* ---------- Поля ввода ---------- */
-QTextEdit, QLineEdit, QSpinBox, QComboBox {
-    background-color: #ffffff;
-    color: #23283a;
-    border: 1px solid #d4d9e8;
-    border-radius: 8px;
-    padding: 5px 8px;
-    selection-background-color: #4f7cff;
-    selection-color: #ffffff;
-}
-
-QTextEdit:focus, QLineEdit:focus, QSpinBox:focus, QComboBox:focus {
-    border: 1px solid #4f7cff;
-}
-
-QComboBox QAbstractItemView {
-    background-color: #ffffff;
-    color: #23283a;
-    border: 1px solid #d4d9e8;
-    border-radius: 8px;
-    selection-background-color: #4f7cff;
-    selection-color: #ffffff;
-    outline: none;
-}
-
-/* Стрелки спиннеров и комбобокса (чистый QSS, без palette) */
-QSpinBox::up-button {
-    subcontrol-origin: border;
-    subcontrol-position: top right;
-    width: 20px;
-    background: transparent;
-    border: none;
-}
-
-QSpinBox::down-button {
-    subcontrol-origin: border;
-    subcontrol-position: bottom right;
-    width: 20px;
-    background: transparent;
-    border: none;
-}
-
-QSpinBox::up-button:hover, QSpinBox::down-button:hover {
-    background: #f0f4ff;
-}
-
-QSpinBox::up-arrow {
-    width: 9px;
-    height: 7px;
-    background-color: #7c86a2;
-    border-radius: 2px;
-}
-
-QSpinBox::down-arrow {
-    width: 9px;
-    height: 7px;
-    background-color: #7c86a2;
-    border-radius: 2px;
-}
-
-QComboBox::drop-down {
-    border: none;
-    width: 24px;
-    background: transparent;
-}
-
-QComboBox::down-arrow {
-    width: 10px;
-    height: 8px;
-    background-color: #7c86a2;
-    border-radius: 2px;
-}
-
-QComboBox::down-arrow:hover {
-    background-color: #4f7cff;
-}
-
-/* ---------- Список задач ---------- */
-QListWidget {
-    background-color: #ffffff;
-    border: 1px solid #d4d9e8;
-    border-radius: 10px;
-    padding: 4px;
-    outline: none;
-}
-
-QListWidget::item {
-    padding: 6px 10px;
-    border-radius: 6px;
-}
-
-QListWidget::item:hover {
-    background-color: #f0f4ff;
-}
-
-QListWidget::item:selected {
-    background-color: #e0e9ff;
-    color: #23283a;
-}
-
-/* Галочки задач (вместо palette) */
-QListWidget::indicator {
-    width: 17px;
-    height: 17px;
-    border: 2px solid #b9c1d6;
-    border-radius: 5px;
-    background: #ffffff;
-    margin-right: 8px;
-}
-
-QListWidget::indicator:hover {
-    border-color: #4f7cff;
-}
-
-QListWidget::indicator:checked {
-    background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                                      stop:0 #4f7cff, stop:1 #3159c9);
-    border-color: #4f7cff;
-}
-
-/* ---------- Прогресс-бар ---------- */
-QProgressBar {
-    background-color: #e7eaf4;
-    border: 1px solid #d4d9e8;
-    border-radius: 9px;
-    min-height: 18px;
-    text-align: center;
-    color: #23283a;
-}
-
-QProgressBar::chunk {
-    background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-                                      stop:0 #4f7cff, stop:1 #37d67a);
-    border-radius: 8px;
-    margin: 1px;
-}
-
-/* ---------- Скроллбары ---------- */
-QScrollBar:vertical {
-    background: transparent;
-    width: 10px;
-    margin: 2px;
-}
-
-QScrollBar::handle:vertical {
-    background: #c9cfdf;
-    border-radius: 4px;
-    min-height: 30px;
-}
-
-QScrollBar::handle:vertical:hover {
-    background: #aab3c9;
-}
-
-QScrollBar:horizontal {
-    background: transparent;
-    height: 10px;
-    margin: 2px;
-}
-
-QScrollBar::handle:horizontal {
-    background: #c9cfdf;
-    border-radius: 4px;
-    min-width: 30px;
-}
-
-QScrollBar::handle:horizontal:hover {
-    background: #aab3c9;
-}
-
-QScrollBar::add-line, QScrollBar::sub-line,
-QScrollBar::add-page, QScrollBar::sub-page {
-    background: none;
-    height: 0px;
-    width: 0px;
-}
-
-QToolTip {
-    background-color: #ffffff;
-    color: #23283a;
-    border: 1px solid #d4d9e8;
-    padding: 4px 6px;
-    border-radius: 6px;
-}
-"""
 class SecondTab(QWidget):
     theme_change = pyqtSignal(str)
     def __init__(self):
