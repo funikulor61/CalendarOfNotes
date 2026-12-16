@@ -1,10 +1,7 @@
 import sys
 import calendar
 import csv
-<<<<<<< HEAD
 from PyQt6.QtGui import QIcon
-=======
->>>>>>> 2f0109b25dfb5abcadc5000f3a3654e7e8b74474
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (
     QApplication, QHBoxLayout, QLabel, QPushButton,
@@ -13,8 +10,6 @@ from PyQt6.QtWidgets import (
 import os
 from PyQt6.QtWidgets import QMessageBox, QFileDialog, QInputDialog, QApplication
 from PyQt6.QtGui import QPalette, QColor
-
-# ============================== ТЕМЫ ==============================
 
 DARK_THEME = {
     "bg": "#1e1f27",
@@ -377,10 +372,6 @@ class CounterWindow(QMainWindow):
         app = QApplication.instance()
         app.setStyle("Fusion")
         app.setStyleSheet(DARK_QSS if theme == "Темная" else LIGHT_QSS)
-<<<<<<< HEAD
-
-=======
->>>>>>> 2f0109b25dfb5abcadc5000f3a3654e7e8b74474
     def setupLayouts(self):
         self.first_root = QHBoxLayout()
         self.first_root.addWidget(self.sp_year)
