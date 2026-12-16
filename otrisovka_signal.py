@@ -1,7 +1,10 @@
 import sys
 import calendar
 import csv
+<<<<<<< HEAD
 from PyQt6.QtGui import QIcon
+=======
+>>>>>>> 2f0109b25dfb5abcadc5000f3a3654e7e8b74474
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (
     QApplication, QHBoxLayout, QLabel, QPushButton,
@@ -374,7 +377,10 @@ class CounterWindow(QMainWindow):
         app = QApplication.instance()
         app.setStyle("Fusion")
         app.setStyleSheet(DARK_QSS if theme == "Темная" else LIGHT_QSS)
+<<<<<<< HEAD
 
+=======
+>>>>>>> 2f0109b25dfb5abcadc5000f3a3654e7e8b74474
     def setupLayouts(self):
         self.first_root = QHBoxLayout()
         self.first_root.addWidget(self.sp_year)
