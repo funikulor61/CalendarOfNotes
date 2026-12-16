@@ -10,122 +10,181 @@ from PyQt6.QtWidgets import (
 import os
 from PyQt6.QtWidgets import QMessageBox, QFileDialog, QInputDialog, QApplication
 from PyQt6.QtGui import QPalette, QColor
+import holidays
+from datetime import date
 
 DARK_THEME = {
     "bg": "#1e1f27",
-    "pane_bg": "#1e1f27",
-    "surface": "#262833",
-    "surface_alt": "#2e313d",
-    "surface_hover": "#2e3140",
-    "tab_bg": "#262833",
-    "tab_selected": "#2f3240",
-    "tab_hover": "#2b2d38",
-    "tab_selected_border": "#333642",
-    "btn_hover": "#3a3e4e",
-    "btn_hover_border": "#555a70",
-    "btn_pressed": "#262932",
-    "btn_disabled_bg": "#26272f",
-    "btn_disabled_fg": "#6b7080",
-    "item_selected": "#3a415a",
+    "surface": "#14151a",
+    "surface_alt": "#2b2e3b",
+    "hover": "#363a4a",
+    "selected": "#3a415a",
     "text": "#e8eaf0",
     "text_muted": "#9aa1b5",
-    "border": "#3d4050",
-    "border_soft": "#333642",
+    "border": "#3a3d4d",
     "accent": "#7aa2f7",
     "accent_hover": "#89b4fa",
-    "accent_pressed": "#6a90e0",
     "accent_fg": "#17181f",
-    "progress_end": "#9ece6a",
-    "indicator_border": "#555a70",
-    "arrow": "#aeb4c6",
-    "scroll": "#3d4050",
-    "scroll_hover": "#555a70",
+    "success": "#9ece6a",
 }
 
 LIGHT_THEME = {
     "bg": "#f2f4fa",
-    "pane_bg": "#f7f8fd",
     "surface": "#ffffff",
-    "surface_alt": "#ffffff",
-    "surface_hover": "#f0f4ff",
-    "tab_bg": "#e7eaf4",
-    "tab_selected": "#ffffff",
-    "tab_hover": "#eef0f9",
-    "tab_selected_border": "#c3cbf5",
-    "btn_hover": "#f2f6ff",
-    "btn_hover_border": "#4f7cff",
-    "btn_pressed": "#e4ebff",
-    "btn_disabled_bg": "#eceef5",
-    "btn_disabled_fg": "#9aa1b5",
-    "item_selected": "#e0e9ff",
+    "surface_alt": "#e7eaf4",
+    "hover": "#e0e6f5",
+    "selected": "#d6e2ff",
     "text": "#23283a",
     "text_muted": "#6a7186",
-    "border": "#d4d9e8",
-    "border_soft": "#dde1ee",
+    "border": "#cfd5e6",
     "accent": "#4f7cff",
     "accent_hover": "#3d6ae6",
-    "accent_pressed": "#3159c9",
     "accent_fg": "#ffffff",
-    "progress_end": "#37d67a",
-    "indicator_border": "#b9c1d6",
-    "arrow": "#7c86a2",
-    "scroll": "#c9cfdf",
-    "scroll_hover": "#aab3c9",
+    "success": "#37d67a",
 }
+
 BASE_QSS = """
-QWidget {{ background-color: {bg}; color: {text}; font-size: 13px; }}
+QWidget {{
+    background-color: {bg};
+    color: {text};
+    font-size: 13px;
+}}
 QLabel {{ background: transparent; }}
 
-QTabWidget::pane {{ border: 1px solid {border_soft}; border-radius: 10px; background: {pane_bg}; top: -1px; }}
-QTabBar::tab {{ background: {tab_bg}; color: {text_muted}; padding: 8px 24px; margin-right: 4px; border: 1px solid {border_soft}; border-bottom: none; border-top-left-radius: 8px; border-top-right-radius: 8px; }}
-QTabBar::tab:selected {{ background: {tab_selected}; color: {accent}; font-weight: 600; border-color: {tab_selected_border}; }}
-QTabBar::tab:hover:!selected {{ background: {tab_hover}; }}
+QTabWidget::pane {{
+    border: 1px solid {border};
+    border-radius: 10px;
+    top: -1px;
+}}
+QTabBar::tab {{
+    background: {surface_alt};
+    color: {text_muted};
+    padding: 8px 24px;
+    margin-right: 4px;
+    border: 1px solid {border};
+    border-bottom: none;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+}}
+QTabBar::tab:selected {{
+    background: {bg};
+    color: {accent};
+    font-weight: 600;
+}}
+QTabBar::tab:hover:!selected {{ background: {hover}; }}
 
-QPushButton {{ background-color: {surface_alt}; color: {text}; border: 1px solid {border}; border-radius: 8px; padding: 7px 14px; }}
-QPushButton:hover {{ background-color: {btn_hover}; border-color: {btn_hover_border}; color: {accent_hover}; }}
-QPushButton:pressed {{ background-color: {btn_pressed}; }}
-QPushButton:checked {{ background-color: {accent}; color: {accent_fg}; border-color: {accent}; font-weight: 600; }}
-QPushButton:disabled {{ background-color: {btn_disabled_bg}; color: {btn_disabled_fg}; border-color: {border_soft}; }}
-
-QPushButton#primaryBtn {{ background-color: {accent}; color: {accent_fg}; border: none; font-weight: 600; }}
+QPushButton {{
+    background-color: {surface_alt};
+    border: 1px solid {border};
+    border-radius: 8px;
+    padding: 7px 14px;
+}}
+QPushButton:hover {{
+    background-color: {hover};
+    border-color: {accent};
+    color: {accent_hover};
+}}
+QPushButton:pressed {{ background-color: {bg}; }}
+QPushButton:disabled {{
+    color: {text_muted};
+    background-color: {bg};
+}}
+QPushButton:checked, QPushButton#primaryBtn {{
+    background-color: {accent};
+    color: {accent_fg};
+    border-color: {accent};
+    font-weight: 600;
+}}
 QPushButton#primaryBtn:hover {{ background-color: {accent_hover}; }}
-QPushButton#primaryBtn:pressed {{ background-color: {accent_pressed}; }}
 
-QTextEdit, QLineEdit, QSpinBox, QComboBox {{ background-color: {surface}; color: {text}; border: 1px solid {border}; border-radius: 8px; padding: 5px 8px; selection-background-color: {accent}; selection-color: {accent_fg}; }}
-QTextEdit:focus, QLineEdit:focus, QSpinBox:focus, QComboBox:focus {{ border: 1px solid {accent}; }}
-QComboBox QAbstractItemView {{ background-color: {surface}; color: {text}; border: 1px solid {border}; border-radius: 8px; selection-background-color: {accent}; selection-color: {accent_fg}; outline: none; }}
+QTextEdit, QLineEdit, QSpinBox, QComboBox, QListWidget {{
+    background-color: {surface};
+    border: 1px solid {border};
+    border-radius: 8px;
+    padding: 5px 8px;
+    selection-background-color: {accent};
+    selection-color: {accent_fg};
+    outline: none;
+}}
+QTextEdit:focus, QLineEdit:focus, QSpinBox:focus, QComboBox:focus {{
+    border-color: {accent};
+}}
+QComboBox QAbstractItemView {{
+    background-color: {surface};
+    border: 1px solid {border};
+    border-radius: 8px;
+    selection-background-color: {accent};
+    selection-color: {accent_fg};
+}}
+QSpinBox::up-button, QSpinBox::down-button, QComboBox::drop-down {{
+    border: none;
+    background: transparent;
+    width: 20px;
+}}
+QSpinBox::up-arrow, QSpinBox::down-arrow, QComboBox::down-arrow {{
+    width: 9px;
+    height: 7px;
+    background-color: {text_muted};
+    border-radius: 2px;
+}}
 
-QSpinBox::up-button, QSpinBox::down-button {{ width: 20px; background: transparent; border: none; }}
-QSpinBox::up-button {{ subcontrol-origin: border; subcontrol-position: top right; }}
-QSpinBox::down-button {{ subcontrol-origin: border; subcontrol-position: bottom right; }}
-QSpinBox::up-button:hover, QSpinBox::down-button:hover {{ background: {surface_hover}; }}
-QSpinBox::up-arrow, QSpinBox::down-arrow {{ width: 9px; height: 7px; background-color: {arrow}; border-radius: 2px; }}
-QComboBox::drop-down {{ border: none; width: 24px; background: transparent; }}
-QComboBox::down-arrow {{ width: 10px; height: 8px; background-color: {arrow}; border-radius: 2px; }}
-QComboBox::down-arrow:hover {{ background-color: {accent}; }}
-
-QListWidget {{ background-color: {surface}; border: 1px solid {border}; border-radius: 10px; padding: 4px; outline: none; }}
+QListWidget {{ padding: 4px; }}
 QListWidget::item {{ padding: 6px 10px; border-radius: 6px; }}
-QListWidget::item:hover {{ background-color: {surface_hover}; }}
-QListWidget::item:selected {{ background-color: {item_selected}; color: {text}; }}
-
-QListWidget::indicator {{ width: 17px; height: 17px; border: 2px solid {indicator_border}; border-radius: 5px; background: {surface}; margin-right: 8px; }}
+QListWidget::item:hover {{ background-color: {hover}; }}
+QListWidget::item:selected {{ background-color: {selected}; color: {text}; }}
+QListWidget::indicator {{
+    width: 16px;
+    height: 16px;
+    border: 2px solid {border};
+    border-radius: 4px;
+    background: {surface};
+    margin-right: 8px;
+}}
 QListWidget::indicator:hover {{ border-color: {accent}; }}
-QListWidget::indicator:checked {{ background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {accent_hover}, stop:1 {accent_pressed}); border-color: {accent}; }}
+QListWidget::indicator:checked {{
+    background-color: {accent};
+    border-color: {accent};
+}}
 
-QProgressBar {{ background-color: {tab_bg}; border: 1px solid {border}; border-radius: 9px; min-height: 18px; text-align: center; color: {text}; }}
-QProgressBar::chunk {{ background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {accent}, stop:1 {progress_end}); border-radius: 8px; margin: 1px; }}
+QProgressBar {{
+    background-color: {surface_alt};
+    border: 1px solid {border};
+    border-radius: 9px;
+    min-height: 18px;
+    text-align: center;
+}}
+QProgressBar::chunk {{
+    background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {accent}, stop:1 {success});
+    border-radius: 8px;
+    margin: 1px;
+}}
 
-QScrollBar:vertical {{ background: transparent; width: 10px; margin: 2px; }}
-QScrollBar::handle:vertical {{ background: {scroll}; border-radius: 4px; min-height: 30px; }}
-QScrollBar::handle:vertical:hover {{ background: {scroll_hover}; }}
-QScrollBar:horizontal {{ background: transparent; height: 10px; margin: 2px; }}
-QScrollBar::handle:horizontal {{ background: {scroll}; border-radius: 4px; min-width: 30px; }}
-QScrollBar::handle:horizontal:hover {{ background: {scroll_hover}; }}
-QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::sub-page {{ background: none; height: 0px; width: 0px; }}
-
-QToolTip {{ background-color: {surface_alt}; color: {text}; border: 1px solid {border}; padding: 4px 6px; border-radius: 6px; }}
+QScrollBar:vertical, QScrollBar:horizontal {{
+    background: transparent;
+    width: 10px;
+    height: 10px;
+    margin: 2px;
+}}
+QScrollBar::handle {{
+    background: {border};
+    border-radius: 4px;
+    min-height: 30px;
+    min-width: 30px;
+}}
+QScrollBar::handle:hover {{ background: {text_muted}; }}
+QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::sub-page {{
+    background: none;
+    border: none;
+}}
+QToolTip {{
+    background-color: {surface_alt};
+    color: {text};
+    border: 1px solid {border};
+    padding: 4px 6px;
+    border-radius: 6px;
+}}
 """
+
 DARK_QSS = BASE_QSS.format(**DARK_THEME)
 LIGHT_QSS = BASE_QSS.format(**LIGHT_THEME)
 
@@ -157,7 +216,12 @@ class CounterWindow(QMainWindow):
         self.createWindow()
         self.makeCSV()
         self.createFirstLine()
-        
+
+        by_holidays = holidays.BY(years=range(1980, 2061), language="ru")
+        self.dates_dict = {
+            d.strftime("%d.%m.%Y"): name 
+            for d, name in sorted(by_holidays.items())
+        }
         self.componentsINIT()
         self.setupLayouts()
         self.calenda()
@@ -196,9 +260,12 @@ class CounterWindow(QMainWindow):
     # ===============================================
         self.day_buttons.clear()
 
+
         for col, name in enumerate(["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]):
             lbl = QLabel(name)
             lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            if col in (5, 6):
+                lbl.setStyleSheet("color: #d9534f; font-weight: bold;")
             self.second_root.addWidget(lbl, 0, col)
 
         for row, week in enumerate(calendar.monthcalendar(self.year, self.month), start=1):
@@ -207,6 +274,22 @@ class CounterWindow(QMainWindow):
                     btnDays = QPushButton(str(day))
                     btnDays.setCheckable(True)
                     btnDays.setChecked(day == self.day)
+
+                    date_key = f"{day:02d}.{self.month:02d}.{self.year}"
+                    is_holiday = date_key in self.dates_dict
+                    if col in (5, 6):
+                        btnDays.setStyleSheet("""
+                            QPushButton {  background-color: #d9534f; color: white;}
+                            QPushButton:checked { border: 2px solid #000000 }
+                        """)
+
+                    if is_holiday:
+                        btnDays.setStyleSheet("""
+                            QPushButton {  background-color: #c12e2a; color: white;}
+                            QPushButton:checked { border: 2px solid #000000 }
+                        """)
+                        btnDays.setToolTip(self.dates_dict[date_key])
+
                     btnDays.clicked.connect(lambda _, d=day: self.selectDay(d))
                     self.second_root.addWidget(btnDays, row, col)
                     self.day_buttons.append(btnDays)
@@ -220,10 +303,16 @@ class CounterWindow(QMainWindow):
         self.editProgress()
 
     def componentsINIT(self):
-        self.listTasks = QListWidget()  
+        self.holidayLabel = QLabel("")
+        self.holidayLabel.setStyleSheet("color: #d9534f; font-weight: bold;")
+        self.holidayLabel.hide()
+
+        self.listTasks = QListWidget() 
+        self.listTasks.setFixedHeight(250) 
         self.listTasks.itemChanged.connect(self.saveEditProgress)      
 
         self.editPlace = QTextEdit()
+        self.editPlace.setPlaceholderText("Введите задачу...")
 
         self.progress = QProgressBar()
         self.progress.setRange(0,100)
@@ -256,7 +345,7 @@ class CounterWindow(QMainWindow):
         self.progress.setValue(percent)
 
     def saveEditProgress(self,item):
-        date = f"{self.day}.{self.month}.{self.year}"
+        self.date = f"{self.day}.{self.month}.{self.year}"
         if item.checkState() == Qt.CheckState.Checked:
             status = '1'
         else:
@@ -317,7 +406,7 @@ class CounterWindow(QMainWindow):
                 with open("output.csv", "r", encoding="utf-8-sig", newline="") as f:
                     rows = list(csv.reader(f))
                 for row in rows:
-                    if len(row) >= 2 and row[0] == date and row[1] == self.editing_text:            #посмотреть
+                    if len(row) >= 2 and row[0] == date and row[1] == self.editing_text:
                         row[1] = self.text
                         break
                 with open("output.csv", "w", encoding="utf-8-sig", newline="") as f:
@@ -342,6 +431,14 @@ class CounterWindow(QMainWindow):
         self.listTasks.clear()
         self.listTasks.blockSignals(True)
         target_date = f"{self.day}.{self.month}.{self.year}"
+        holiday_key = f"{self.day:02d}.{self.month:02d}.{self.year}"
+        if holiday_key in self.dates_dict:
+            self.holidayLabel.setText(f"Праздник: {self.dates_dict[holiday_key]}")
+            self.holidayLabel.show()
+        else:
+            self.holidayLabel.hide()
+
+        self.listTasks.clear()
         with open("output.csv", "r", encoding="utf-8-sig", newline="") as f:
             for date, text, status in csv.reader(f):
                 if date == target_date:
@@ -382,6 +479,7 @@ class CounterWindow(QMainWindow):
         self.third_root = QVBoxLayout()
         self.third_root.addLayout(self.first_root)
         self.third_root.addLayout(self.second_root)
+        self.third_root.addWidget(self.holidayLabel)
         self.third_root.addWidget(self.listTasks)
         self.third_root.addWidget(self.progress)
         self.third_root.addWidget(self.editPlace)
