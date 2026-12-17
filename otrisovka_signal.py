@@ -5,11 +5,9 @@ from PyQt6.QtGui import QIcon
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (
     QApplication, QHBoxLayout, QLabel, QPushButton,
-    QVBoxLayout, QWidget, QSpinBox, QGridLayout, QListWidgetItem, QListWidget,QTextEdit,QTabWidget, QLineEdit, QMainWindow,QProgressBar, QComboBox
+    QVBoxLayout, QWidget, QSpinBox, QGridLayout, QListWidgetItem, QListWidget,QTextEdit,QTabWidget, QMainWindow,QProgressBar, QComboBox, QMessageBox
 )
 import os
-from PyQt6.QtWidgets import QMessageBox, QFileDialog, QInputDialog, QApplication
-from PyQt6.QtGui import QPalette, QColor
 import holidays
 from datetime import date
 
@@ -236,12 +234,14 @@ class CounterWindow(QMainWindow):
         self.sp_month = QSpinBox()
         self.sp_month.setRange(1, 12)
         self.sp_month.setValue(12)
+        self.sp_month.setWrapping(True)
         self.sp_month.valueChanged.connect(self.checkerSpinValue)
         self.month = self.sp_month.value()
 
         self.sp_year = QSpinBox()
         self.sp_year.setRange(1980, 2060)
         self.sp_year.setValue(2026)
+        self.sp_year.setWrapping(True)
         self.sp_year.valueChanged.connect(self.checkerSpinValue)
         self.year = self.sp_year.value()
 
